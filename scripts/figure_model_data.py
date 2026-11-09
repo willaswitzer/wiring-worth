@@ -95,8 +95,8 @@ def main():
     ax.set_xlabel("time in session (min)")
     ax.spines["left"].set_visible(False); ax.tick_params(axis="y", length=0)
     S.panel(ax, "B", "Clip trials in one scan (session 4, scan 7)")
-    ax.set_ylim(2.5, -0.95)
-    ax.text(0, -0.65, "each tick = one 10 s clip", transform=ax.get_yaxis_transform(), fontsize=6.5, color="0.35",
+    ax.set_ylim(2.5, -1.2)
+    ax.text(0, -0.8, "test clips play in 10 blocks of 6;\nadjacent trials merge at this scale", transform=ax.get_yaxis_transform(), fontsize=6.5, color="0.35",
             va="center")
 
     # C: reliability vs. control
