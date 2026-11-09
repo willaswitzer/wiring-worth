@@ -37,9 +37,16 @@ https://tutorial.microns-explorer.org when unsure.
 - **Scope.** Excitatory, manually co-registered, proofread neurons; V1, 23P targets first (one layer/area).
 - **Functional data access:** DANDI 000402 NWB files (one per scan), streamed with `dandi` + `remfile` + `h5py`,
   reading only the needed tables/ROIs. Never download whole NWB files (~70 GB each, mostly raw movie). The DataJoint
-  route needs a 225 GB local MySQL container; not used. Next step: inspect `processing/ophys/Fluorescence` and how
-  unit_id maps to its rows, then pull deconvolved responses for the 694 usable neurons aligned to the 96 shared clips
-  into one Parquet.
+  route needs a 225 GB local MySQL container; not used.
+- **Responses** (session 18, `scripts/pull_clip_responses.py`, `notebooks/18_clip_responses.md`): 693 neurons (one
+  V1 4P partner excluded for a soma-position mismatch) x 96 shared clips x 0.5 s bins, in
+  `data/clip_responses_v1822.parquet` (trial means) and `..._trials_...` (per trial). Signals: `deconv` (OASIS AR(1),
+  primary), `fsub` (baseline-subtracted fluorescence, sensitivity), and `*_resid` versions (minus each neuron's
+  fit-clip mean per bin). The first 2 s of every clip (bins 0-3) are dropped from fit and test.
+- **Next step:** session 19, the first model fit (`scripts/fit_wiring_model.py`, `notebooks/19_wiring_model.md`):
+  V1 23P targets with >= 3 recorded partners, gain/bias/lag on the wiring-weighted input, with and without an
+  unobserved-input term, against degree-preserving, tuning/distance-matched and ridge controls. Results await the
+  owner's review before anything here is recorded as a finding.
 
 ## Rules
 
