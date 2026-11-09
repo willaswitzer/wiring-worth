@@ -10,3 +10,4 @@ cloud-volume==12.15.0
 dandi==0.82.0
 h5py==3.16.0
 remfile==0.1.15
+oasis-deconv==0.3.2
