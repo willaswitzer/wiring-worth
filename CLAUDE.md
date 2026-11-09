@@ -15,8 +15,8 @@ as **one paper** (decided 2026-11-09: no separate January preprint; the internsh
    unless a new finding forces a revision; note any such change explicitly.
 2. **Core model (current work, session 16+).** Predict each neuron's stimulus response from a wiring-weighted sum of
    its recorded, proofread presynaptic partners' responses, w from (a) synapse count and (b) summed synapse size.
-   Per-neuron gain, bias, lag and an unobserved-input term. Stretch, only if the real-minus-shuffled gap is nonzero:
-   a Lappalainen-style dynamical model with fixed connectome weights.
+   Per-neuron gain, bias, lag and an unobserved-input term. The planned stretch goal (a Lappalainen-style dynamical
+   model with fixed connectome weights) was dropped after sessions 19-20 (full-model gap ≈ 0).
 
 The dataset changes over time, so never assume table names or version numbers. Query the server, and check against
 https://tutorial.microns-explorer.org when unsure.
