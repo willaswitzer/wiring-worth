@@ -2,24 +2,58 @@
 
 ## Context
 
-This is a secondary research project using the MICrONS dataset (mouse visual cortex: an EM connectome co-registered with calcium imaging). Access is through the `caveclient` Python package, datastack `minnie65_public`.
+Secondary research project on the MICrONS dataset (mouse visual cortex: an EM connectome co-registered with two-photon
+calcium imaging). Connectome access through `caveclient`, datastack `minnie65_public`. Solo project, a few hours a week;
+the owner communicates briefly and expects Claude to drive with concrete outputs (code, analyses, text).
 
-- **First result (December):** how the like-to-like wiring rule changes with reconstruction completeness (proofreading level).
-- **Later (Feb–Mar):** a connectome-constrained model of activity, compared against shuffled-wiring and data-driven controls.
+Question: how much of a cortical neuron's activity can be predicted from its wiring alone? Two linked parts, written up
+as **one paper** (decided 2026-11-09: no separate January preprint; the internship timeline does not matter):
 
-The dataset changes over time, so never assume table names or version numbers. Query the server for them, and check against https://tutorial.microns-explorer.org when unsure.
+1. **Completeness (largely done, sessions 1-15).** How reconstruction completeness biases inferred wiring rules
+   (like-to-like, cell-type target preference): complete axons vs. distance truncation vs. random synapse loss vs. the
+   real proofreading history. Results in `notebooks/*_results.md` and `notebooks/1[2-5]_*.md`. Treat these as frozen
+   unless a new finding forces a revision; note any such change explicitly.
+2. **Core model (current work, session 16+).** Predict each neuron's stimulus response from a wiring-weighted sum of
+   its recorded, proofread presynaptic partners' responses, w from (a) synapse count and (b) summed synapse size.
+   Per-neuron gain, bias, lag and an unobserved-input term. Stretch, only if the real-minus-shuffled gap is nonzero:
+   a Lappalainen-style dynamical model with fixed connectome weights.
+
+The dataset changes over time, so never assume table names or version numbers. Query the server, and check against
+https://tutorial.microns-explorer.org when unsure.
+
+## Core-model decisions (2026-11-09)
+
+- **Trial-averaged responses, not simultaneous activity.** Census (`notebooks/16_core_input_census.md`): V1 23P
+  targets have a median of 14 recorded proofread inputs (4P: 7), but only ~12-15% of connected pairs share a scan and
+  no target has >= 10 same-scan inputs. So a_j = partner j's trial-averaged response to clips shown in every scan.
+- **Shared clips** (`notebooks/17_shared_clips.md`): all 13 usable-set scans show the same 96 clips, 6 x 10 repeats
+  + 90 x 2 repeats (240 trials/scan, `intervals/Clip`, keyed by `condition_hash`); 144 single-shown clips per scan are
+  scan-specific and unused. **Fit on the 90 two-repeat clips, test on the 6 ten-repeat clips**; report performance as a
+  fraction of each neuron's noise ceiling (estimated from the 10 repeats).
+- **Controls.** (a) degree-preserving shuffled wiring; (b) a **tuning- and distance-matched shuffle** (rewire among
+  partners with similar tuning and soma distance), needed because like-to-like wiring means shared tuning alone makes a
+  wiring-weighted sum predictive; (c) a data-driven model that sees the same partners' responses without connectome
+  weights. The honest wiring contribution is real minus matched shuffle.
+- **Scope.** Excitatory, manually co-registered, proofread neurons; V1, 23P targets first (one layer/area).
+- **Functional data access:** DANDI 000402 NWB files (one per scan), streamed with `dandi` + `remfile` + `h5py`,
+  reading only the needed tables/ROIs. Never download whole NWB files (~70 GB each, mostly raw movie). The DataJoint
+  route needs a 225 GB local MySQL container; not used. Next step: inspect `processing/ophys/Fluorescence` and how
+  unit_id maps to its rows, then pull deconvolved responses for the 694 usable neurons aligned to the 96 shared clips
+  into one Parquet.
 
 ## Rules
 
-- Pin one materialization version for all analyses; record it in `config.py`.
+- Pin one materialization version for all analyses (v1822, `config.py`); v1926 only as a labelled side-by-side.
 - Always report the shuffled-wiring control next to any real-wiring result.
+- Rigor: completeness results must survive a MICrONS-literate reviewer (bootstrap CIs, cell-type matching, match-rule
+  sensitivity). Core model is portfolio-grade: honest controls, no overclaiming, no spike-level claims from calcium.
 - Never commit data or tokens.
-- Keep the core model to co-registered neurons with good connectivity and good functional data.
+- Scripts import `config` by inserting the repo root into `sys.path` (see existing scripts).
 
 ## Layout
 
-- `notebooks/` — analysis scripts/notebooks, numbered `01_`, `02_`, ... (`# %%` cell format)
-- `data/` — downloaded tables (gitignored)
-- `figures/` — output figures
-- `scripts/` — helpers
-- Environment: `.venv/` (Jupyter kernel `microns`); pinned package versions in `requirements.txt`
+- `notebooks/`: analysis scripts and auto-generated result tables, numbered by session (`# %%` cell format for code)
+- `scripts/`: pipeline scripts; `data/`: downloaded tables (gitignored); `figures/`: output figures
+- Environment: `.venv/` (Python 3.12, Jupyter kernel `microns`), pinned versions in `requirements.txt`. The repo moved
+  from `~/code/wiring-worth` to `~/wiring-worth` and the venv was rebuilt on 2026-11-09; run scripts with
+  `.venv/bin/python` from the repo root.
