@@ -43,10 +43,25 @@ https://tutorial.microns-explorer.org when unsure.
   `data/clip_responses_v1822.parquet` (trial means) and `..._trials_...` (per trial). Signals: `deconv` (OASIS AR(1),
   primary), `fsub` (baseline-subtracted fluorescence, sensitivity), and `*_resid` versions (minus each neuron's
   fit-clip mean per bin). The first 2 s of every clip (bins 0-3) are dropped from fit and test.
-- **Next step:** session 19, the first model fit (`scripts/fit_wiring_model.py`, `notebooks/19_wiring_model.md`):
-  V1 23P targets with >= 3 recorded partners, gain/bias/lag on the wiring-weighted input, with and without an
-  unobserved-input term, against degree-preserving, tuning/distance-matched and ridge controls. Results await the
-  owner's review before anything here is recorded as a finding.
+- **Next step:** the paper outline and figure list combining the completeness and core-model results.
+
+## Core-model findings (sessions 19-20)
+
+Sources: `notebooks/19_wiring_model.md`, `notebooks/20_robustness.md`.
+
+- With wiring as the only input, connectome-weighted partner responses predict V1 23P clip responses better than
+  shuffled wiring: real wiring scores about 0.24 of the noise ceiling, against 0.15 for the tuning- and
+  distance-matched shuffle and 0.18 for the signal-correlation-matched shuffle (deconv, count weights). The gap over
+  the signal-correlation shuffle is about 0.03, and its CI excludes zero under both target and scan bootstraps.
+- With a population-mean unobserved-input term, every model converges to about 0.31-0.35, and wiring adds about
+  0.005 over the matched shuffles.
+- Free-weight ridge on the same partners beats connectome weights (0.29 vs 0.24). Summed synapse size does not beat
+  synapse count.
+- The effect is diffuse: per-target wins over the strictest shuffle are near chance. The gap shows no detectable
+  trend with the number of recorded partners (3-45; low power).
+- Limitations: about 14 recorded inputs per target out of thousands; dependence through shared partners not
+  bootstrapped (a partner-level refit is too slow); trial-averaged responses, not single trials.
+- Decision: the stretch dynamical model is dropped, since the full-model gap is about zero.
 
 ## Rules
 
