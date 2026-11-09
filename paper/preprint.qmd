@@ -1,0 +1,437 @@
+---
+title: "Incomplete proofreading biases wiring rules inferred from the MICrONS connectome"
+author:
+  - name: Willa Switzer
+    affiliation: Independent researcher
+    email: willa@switzer.org
+bibliography: refs.bib
+csl: apa-preprint.csl
+citation-location: document
+format:
+  typst:
+    papersize: us-letter
+    margin:
+      x: 0.9in
+      y: 0.9in
+    mainfont: Inter
+    fontsize: 10pt
+    keep-typ: false
+    citeproc: true
+crossref:
+  fig-title: Figure
+  fig-prefix: Fig.
+  tbl-title: Table
+  tbl-prefix: Table
+  title-delim: "."
+  custom:
+    - kind: float
+      key: suppfig
+      reference-prefix: "Fig. S"
+      caption-prefix: "Figure S"
+---
+
+<!-- Source of "Claude outputs/switzer_microns_proofreading_preprint.pdf" (Nov 8 2026), rebuilt from its text with
+pdftotext on 2026-11-09. Wording is unchanged. Figures link to figures/*.pdf; supplementary tables S1-S14 link to
+their notebooks. Render: ~/opt/quarto/bin/quarto render paper/preprint.qmd -->
+
+```{=typst}
+// Layout to match the Nov 8 PDF: ragged-right text, straight quotes, "Figure 1." captions, "Figure S1." caption.
+#set par(justify: false)
+#set figure.caption(separator: [. ])
+#set smartquote(enabled: false)
+#show figure.caption.where(kind: "quarto-float-suppfig"): it => [Figure S#it.counter.display(it.numbering)#it.separator#it.body]
+```
+
+## Abstract
+
+Wiring rules inferred from electron-microscopy connectomes are often measured on partly reconstructed axons. We
+measured how this incompleteness biased the like-to-like rule in the MICrONS dataset of mouse visual cortex (release
+v1822): the preference of excitatory neurons for targets with similar receptive fields (RF) and orientation tuning.
+
+Using the segmentation's edit history, we rolled 193 now-complete, co-registered axons back to their past states. From
+April 2023 to November 2025, about 150 of them sat at roughly 40% of their final cable. In those states the RF rule
+(synapse count per 10° of RF distance) was 10–12% steeper than on the finished axons: −0.106 \[95% CI −0.197, −0.019\]
+on a slope of −0.856 in November 2025. The orientation rule was up to 40% weaker.
+
+The two biases have different causes. The RF bias is spatial sampling: partial axons over-sample nearby targets, which
+have similar RFs, and a shuffled-wiring control that keeps each axon's target distances removes it. The orientation
+bias is composition: the layer-4 (4P) axons that carry the orientation rule were the least proofread, and random loss
+of each axon's synapses down to its historical count reproduces the bias exactly.
+
+On complete axons, orientation like-to-like beyond distance is present for 4P axons and absent between layer-2/3 (23P)
+neurons, matching Ding et al.'s [-@ding2025] result for L2/3; this holds on the newest release (v1926), which adds 39
+complete 23P axons. The same history erased 4P axons' preference for layer-2/3 targets, because their ascending
+branches were proofread last; matching on distance does not correct it. Wiring rules measured on partially proofread
+connectomes should be tested against nulls that match the geometry of the missing cable and reported with their
+completeness state.
+
+## Introduction
+
+In mouse primary visual cortex, excitatory neurons with similar response properties connect more often than chance
+predicts [@ko2011; @cossell2015; @lee2016]. The MICrONS dataset pairs a cubic-millimetre electron-microscopy
+reconstruction with two-photon recordings of many of the same neurons, which makes this like-to-like rule measurable at
+scale [@microns2025]. @ding2025 used it to show like-to-like connectivity within and across layers and areas. They
+also found that the feature component of tuning, not its spatial (RF) component, predicts synapses beyond what
+axon–dendrite proximity explains.
+
+Connectome reconstructions are not finished objects. Proofreading corrects automated segmentation one axon at a time,
+over years, and most axons in a public release are partly proofread. Whether that biases an inferred rule depends on
+where the missing cable is. Uniform loss would cost power but leave estimates unbiased. Spatially structured loss
+changes which targets an axon is seen to contact, and so biases any rule that correlates with target position. RF
+similarity is such a rule: retinotopy places neurons with nearby RFs near each other, so an axon reconstructed only
+near its soma over-samples RF-similar targets.
+
+In MICrONS, "partially extended" axons were followed only to a fixed radius around the densely proofread column, and
+some were clipped at that border (C. Schneider-Mizell, personal communication). Because the segmentation keeps its
+full edit history, each now-complete axon can be rolled back to the state earlier analyses would have used. We compare
+the rule on those real partial states with the rule on the finished axons, separate spatial sampling from wiring
+specificity with a distance-matched shuffled-wiring control, and use simulated truncations and count-matched random
+loss to identify which feature of the incompleteness produced each bias.
+
+## Results
+
+### Like-to-like on complete axons
+
+The reference set is 193 co-registered excitatory neurons with fully extended, proofread axons. They connect to 694
+co-registered neurons through 3,586 synapses over 133,749 pairs. Similarity is RF-centre distance and orientation
+difference, from the released digital-twin properties [@wang2025]. Ding et al.'s primary measures (feature-weight
+similarity and in-silico signal correlation) are not public, so this baseline is a related measurement, not a
+replication.
+
+We fitted Ding et al.'s three mixed models (axon–dendrite proximity, Ld; synapse count, Nsyn; synapses per unit
+proximity, Nsyn/Ld) and tested each against shuffled wiring (500 shuffles; Table S1). In V1→V1, Nsyn falls by −0.856
+per 10° of RF distance on the log scale, against −0.255 for a shuffle that permutes postsynaptic properties within cell
+type × area (p = 0.002). Nsyn/Ld shows no RF rule beyond that shuffle (−0.096 vs −0.097, p = 1.00): the RF preference
+is in how much axon meets dendrite, not in how contact becomes synapses. Orientation like-to-like is smaller: Nsyn
+−0.040 per 10° (p = 0.002). Neither result depends on the co-registration match rule (Table S3).
+
+### Most of the RF rule is target distance
+
+The cell-type shuffle keeps each group's RF distribution but not each axon's spatial reach. A distance-matched shuffle
+permutes postsynaptic properties, for each presynaptic neuron, only among candidate targets of the same cell type ×
+area and 50 µm soma-distance bin. It moves the shuffled RF slope from −0.26 to −0.72 (Fig. [-@fig-history]D). The
+preference beyond distance is −0.140 (p = 0.005), and −0.12 to −0.17 for 25–100 µm bins (Table S2). About 90% of the
+RF proximity rule is also distance (Ld: −0.897 real, −0.801 shuffled). Orientation like-to-like barely changes: −0.037
+beyond distance (p = 0.005).
+
+### The real proofreading history
+
+We reconstructed the monthly state of each axon from January 2021 to v1822 from the chunkedgraph edit history
+(Methods). A proofreading push in February–March 2023 took the median axon from 12% to 33% of its final cable. For the
+next 31 months (April 2023 to November 2025), about 150 axons sat at 36–50% of their final cable, with 54–65% of their
+synapses attached. They were completed between December 2025 and June 2026 (Fig. [-@fig-history]A).
+
+Across that plateau, the RF rule looked 10–12% steeper and the orientation rule weaker (Fig. [-@fig-history]B–C;
+Table [-@tbl-history]).
+
+| state | median cable attached | RF slope | RF shift | orientation slope | orientation shift |
+|:----------|:---------|:-----|:---------|:------|:---------|
+| Apr 2023 (plateau start) | 36% | −0.949 | −0.093 \[−0.197, +0.002\] | −0.037 | +0.004 \[−0.021, +0.023\] |
+| Nov 2025 (plateau end) | 50% | −0.962 | −0.106 \[−0.197, −0.019\] | −0.028 | +0.012 \[−0.004, +0.026\] |
+| Feb 2026 (completion) | 100% (124 of 193 complete) | −0.943 | −0.087 \[−0.155, −0.021\] | −0.023 | +0.017 \[+0.003, +0.030\] |
+| v1822 (complete) | 100% | −0.856 | — | −0.040 | — |
+
+: V1→V1 Nsyn slope per 10° and shift from the complete state \[95% paired bootstrap over presynaptic neurons, 200
+samples\]. {#tbl-history}
+
+![Real proofreading history of 193 now-complete axons, and the like-to-like rule along it.](../figures/08_history.pdf){#fig-history width="100%"}
+
+### The RF bias is spatial sampling
+
+Beyond the distance-matched shuffle, the RF preference is the same in partial and complete states: −0.140 complete,
+−0.112, −0.148 and −0.156 in April 2023, November 2025 and February 2026 (Fig. [-@fig-history]D). At the plateau's end
+this holds within 0.02 at every bin width (Table S2), and for proximity (Ld: −0.096 complete, −0.114). Rolling back the
+postsynaptic side as well moves every shift and gap by 0.01 or less (Table S11). Partial axons over-sampled nearby
+targets; they did not prefer RF-similar targets more at a given distance.
+
+Simulated truncation shows that the pattern of loss matters, not its amount (Fig. [-@fig-truncation]). Keeping each
+axon's cable nearest the soma steepens the RF slope by −0.28 \[−0.41, −0.14\] at 30% of cable; removing the same cable
+as random 25 µm cubes does not (+0.01 \[−0.15, +0.16\]; contrast −0.28 \[−0.47, −0.11\]). The distance-matched shuffle
+absorbs the inflation: the gap beyond distance changes by only +0.02. Cutting every axon where it first leaves a
+100 µm cylinder around the proofread column, as partial extension did, keeps 38% of cable and 68% of synapses, close to
+the real plateau. It steepens the RF slope by −0.174 \[−0.272, −0.084\] and leaves the preference beyond distance at
+−0.149 (Table S8). Random loss of each axon's synapses down to its real November 2025 count does not reproduce the
+inflation (−0.883 \[−0.925, −0.819\], against −0.962): the spatial pattern within axons is needed.
+
+The RF bias is a layer-4 effect. Under radial truncation to 30% of cable the 4P slope steepens by −0.33
+\[−0.50, −0.18\] and the 23P slope does not move (−0.03 \[−0.27, +0.14\]); in the real history, by −0.210
+\[−0.353, −0.088\] and +0.009 \[−0.119, +0.125\] at November 2025 (Table S10). Within 4P, the distance-matched shuffle
+moves with the real slope (−0.32 vs −0.33), so the 4P preference beyond distance is unchanged (−0.141 complete, −0.149
+truncated). 4P neurons' RF-similar partners lie near the soma, plausibly because nearby layer-4 cells share thalamic
+input.
+
+![Radial truncation inflates the RF rule through distance; random cable loss does not.](../figures/07_truncation_shift.pdf){#fig-truncation width="100%"}
+
+### The orientation bias is which axons were incomplete
+
+On plateau-era axons, orientation like-to-like beyond the distance-matched shuffle was weaker and only borderline
+(−0.024 and −0.023, p = 0.11 and 0.10), where complete axons show −0.037 (p = 0.005). Geometry does not explain this:
+no simulated truncation (radial, column cylinder, path radius or random) weakened the orientation rule, and the
+orientation proximity rule was unchanged (Ld beyond distance −0.007 complete, −0.006 November 2025).
+
+At the plateau's end, the synapses still missing were onto more orientation-similar targets than the attached ones
+(33.7° vs 38.1°). Permuting attachment among each axon's own synapses reproduces that difference (p = 0.63; 0.92 within
+100 µm path bins; Table S10), so within an axon the missing synapses were a random sample. The difference comes from
+which axons were incomplete: 4P axons, which carry the orientation rule, had 59% of their V1→V1 synapses attached,
+against 75% for 23P axons. Random loss of each axon's synapses down to its historical count reproduces the history's
+orientation slope exactly (−0.027 \[−0.036, −0.018\] vs −0.028 in November 2025; −0.023 vs −0.023 in February 2026).
+Within 4P axons alone, orientation like-to-like beyond distance stays present in every partial state
+(p = 0.015–0.050; −0.048, p = 0.025 in November 2025).
+
+### Orientation like-to-like is carried by layer 4
+
+On complete axons, 4P axons show orientation like-to-like beyond distance (−0.055, p = 0.005); 23P axons show none
+(+0.011, p = 0.67). Restricting both partners by cell type (Table S12): 4P→4P shows it (−0.058, p = 0.010), 4P→23P lies
+between (−0.041, p = 0.12), and 23P→23P shows none (+0.007, p = 0.81; slope −0.009 \[−0.075, +0.058\]). On the newest
+release (v1926), which adds 39 complete 23P axons and nearly doubles the 23P→23P synapses with tuned partners (113 to
+222, close to 4P→4P's 267), 23P→23P still shows none (+0.006, p = 0.85; slope +0.003 \[−0.045, +0.051\]), and the other
+complete-axon results are unchanged (Table S14). The RF preference beyond distance is present for both presynaptic types
+(4P −0.141, p = 0.020; 23P −0.195, p = 0.050).
+
+### A second rule: which layers 4P axons target
+
+The same history biases a structural rule. On complete axons, 4P axons connect to 23P targets more than to 4P targets
+(log odds ratio +0.33 over all V1→V1 candidate pairs). In every partial state that preference disappeared: the shift at
+November 2025 was −0.33 \[−0.48, −0.19\], and only 47% of 4P→23P connections were present, against 64% of 4P→4P
+connections (Table S13; Fig. S[-@suppfig-celltype]). Random loss of each axon's synapses down to its November 2025
+count does not shift it (−0.01). The partially extended 4P axons lacked their ascending branches: 31% of their synapses
+more than 150 µm above the soma were attached, against 77% of those 25–75 µm below (Fig. S[-@suppfig-celltype]A).
+
+A distance-matched comparison does not correct this. Comparing 23P and 4P targets at the same soma distance
+(Mantel–Haenszel over 50 µm bins) still gives −0.19 \[−0.35, −0.05\], and for layer-5 targets it creates a bias (5P-ET
+vs 4P: +0.49 \[+0.31, +0.66\]). Matching on depth relative to the soma and lateral distance removes the layer-5 biases
+(5P-ET: +0.18 \[−0.23, +0.58\]) but only part of the 23P one (−0.20 \[−0.40, −0.00\]). Count-matched random loss shifts
+none of these estimates (−0.06 to +0.05, every 95% range spanning 0; Fig. S[-@suppfig-celltype]B). The null has to
+match the geometry of the loss, not just its distance.
+
+### R6
+
+### R7
+
+### R8
+
+## Discussion
+
+For two and a half years, the partially proofread state of these axons biased both wiring rules, by two different
+mechanisms. The RF rule looked steeper because the missing cable was distal, so partial axons over-sampled nearby,
+RF-similar targets. The orientation rule looked weaker because the axons that carry it were proofread last. Neither
+bias reflects a change in wiring specificity, and both are invisible to a cell-type shuffle.
+
+Three practical points follow for analyses of partially proofread connectomes.
+
+1. **Match the null to the geometry of the loss.** Most of the RF rule is shared by any target at the same distance. A
+   cell-type shuffle leaves that component in the "real" effect and lets it grow as axons are cut back. For a laminar
+   rule, distance is not enough: partial 4P axons lacked ascending branches, so a distance-matched comparison left the
+   bias in their target-layer preference and created one for layer-5 targets.
+2. **Report completeness, by cell type.** The same axons gave different rules at different points in their
+   proofreading. Because completeness differed between cell types, a pooled rule mixes their rules in proportions set
+   by the proofreading schedule.
+3. **Model incompleteness the way it happened.** Branch cuts calibrated on average cable profiles predicted an RF bias
+   of about 1–2% (Table S4). A cut at the column boundary, the way extension actually stopped, predicts about 20%, and
+   the real history showed 10–12%.
+
+The rule that survives these controls agrees with @ding2025. The RF rule is in proximity, not in synapses per contact,
+and is mostly distance, consistent with their finding that the spatial component of tuning acts through proximity.
+Ding et al. found orientation like-to-like across V1 (their Extended Data Fig. 9) but not within V1 L2/3 excitatory
+projections, where unconnected pairs were as similar in preferred orientation as connected ones; they attribute this to
+a local orientation bias (Extended Data Fig. 10). Our distance-matched shuffle controls for such a bias and likewise
+finds none for 23P→23P, while 4P→4P shows a clear preference. In these data, orientation like-to-like is carried by 4P
+neurons.
+
+The approach is an error budget for inferred circuit properties: how complete must a reconstruction be before a rule
+stops changing? It applies to any rule measured on a dataset with an edit history.
+
+## Limitations
+
+- **Not a replication of Ding et al.** We used scalar tuning (RF centre, preferred orientation). Their feature-weight
+  similarity, which predicts connectivity better than preferred orientation (their Extended Data Fig. 11), is not
+  public.
+- **Cell types, not depth.** 23P and 4P are classes from the cell-type model, not measured soma depth. At v1822,
+  23P→23P has 113 synapses with tuned partners; at v1926 it has 222 and still shows no orientation effect, with a 95%
+  CI (−0.045 to +0.051 per 10°) that excludes a slope as steep as 4P→4P's (−0.067).
+- **Approximate rollback.** Each 1 µm piece of axon takes the attachment state of its nearest output synapse; Ld uses
+  current dendrites. Bootstrap CIs cover four states; the monthly curve is a point estimate.
+- **Multiple tests.** Six headline tests are Holm-corrected (Table [-@tbl-headline]); the rest are exploratory. The
+  edit-history analysis and the distance-matched shuffle were added after the simulated truncations, on expert advice;
+  every state and null we ran is reported.
+- **Scope.** Excitatory, co-registered neurons only. V1→HVA synapses are distal and vanish under truncation, so
+  interareal rules are not estimated. All analyses use v1822 except Table S14. The newest release (v1926) keeps all 193
+  axons complete and adds 73 complete co-registered axons (49 23P, 2 4P; Table S9), of which 53 pass the same filters
+  (39 23P, 1 4P; Table S14); the proofreading-history and truncation analyses were not repeated on it.
+
+## Methods
+
+**Data.** MICrONS public datastack `minnie65_public`, materialization v1822 (materialized 2026-06-27), accessed with
+CAVEclient. Tables: `proofreading_status_and_strategy`, `coregistration_manual_v4`,
+`digital_twin_properties_bcm_coreg_v4`, `nucleus_functional_area_assignment`, cell types from
+`aibs_metamodel_celltypes_v661` with its corrections table, and synapses from `synapses_pni_2`. All analyses use
+v1822.
+
+**Neurons.** We started from 1,059 neurons with proofread dendrites (at least clean) that appear in manual
+co-registration. We kept excitatory neurons and matches with score ≥ 0. For neurons with several matched digital-twin
+units, we kept the unit with the highest cc_max. We then applied Ding et al.'s quality filter (cc_abs > 0.2,
+cc_max > 0.4). This left 694 neurons. Presynaptic neurons are the 193 whose axons are labelled `axon_fully_extended`.
+
+**Axons, proximity and synapses.** Axon and dendrite were separated on each skeleton by synapse-flow splitting over all
+input and output synapses [@schneidermizell2016]. Median segregation index was 0.89, and every presynaptic neuron had a
+reliable split. Ld is the length of presynaptic axon within 5 µm of the postsynaptic dendrite, with both skeletons
+resampled to pieces of at most 1 µm. Synapses more than 3 µm from the labelled axon (5.3%; mostly dendrite-to-dendrite
+false detections) were excluded, as were autapses.
+
+**Similarity.** RF-centre distance is the angle at the eye between the two neurons' digital-twin readout locations. It
+assumes the stimulus monitor (31.8 × 56.5 cm, 15 cm away) is centred on and normal to the eye
+[@microns2025; @ding2025]. Orientation difference is \|Δ preferred orientation\| folded to 0–90°, defined when both
+neurons have gOSI > 0.25. Slopes are per 10° on the link scale; negative means like-to-like.
+
+**Models.** Following @ding2025, with glmmTMB 1.1.14 [@brooks2017]:
+
+- Ld: Tweedie, log link, all pairs.
+- Nsyn: Poisson, all pairs.
+- Nsyn/Ld: Poisson with offset log(Ld), pairs with Ld > 0.
+
+Fixed effects are similarity × projection type plus postsynaptic dendrite proofreading level. The random intercept is
+presynaptic neuron within projection type. A projection type is included if it has more than 30 synapses, more than 5
+presynaptic neurons with synapses, and no neuron contributing more than 50%. Sensitivity variants add soma distance as a
+covariate or restrict to postsynaptic neurons with extended dendrites.
+
+**Shuffled wiring.**
+
+- *Cell-type shuffle:* postsynaptic functional properties (readout location, preferred orientation and gOSI, together)
+  are permuted among the 694 neurons within cell type × area. Presynaptic properties stay real.
+- *Distance-matched shuffle:* for each presynaptic neuron, properties are permuted only among its candidate targets of
+  the same cell type × area and the same soma-to-soma distance bin (50 µm; 25 and 100 µm in Table S2).
+
+The p value is two-sided and centred on the shuffled mean: (1 + #{\|null − mean\| ≥ \|real − mean\|}) / (N + 1). We
+report the real-minus-shuffled-mean gap with the 95% range of the shuffle.
+
+**Edit history.** For the first of each month from January 2021 to v1822, we asked the chunkedgraph for the root of
+each output synapse's presynaptic supervoxel and of the neuron's nucleus supervoxel (`get_roots` at that timestamp). A
+synapse counted as attached if the two roots matched. Each axon was cut back to its attached cable: a 1 µm piece is kept
+if its nearest output synapse is attached. Ld and Nsyn were recomputed for each state and the models refitted. The
+v1822 state reproduces the complete-axon fits exactly. In a second version, a synapse also had to be attached to its
+postsynaptic soma, tested the same way on its postsynaptic supervoxel. For the count-matched control, each complete axon
+kept a random subset of its synapses, of the size it had attached at that state (20 repeats). For the missing-synapse
+test, attachment was permuted among each axon's own synapses (2,000 permutations), optionally within 100 µm path-length
+bins.
+
+**Simulated truncation.** For each complete axon and level f (1.0 to 0.3):
+
+- *Radial:* keep the cable within the path length that retains a fraction f of the axon's cable.
+- *Random cable loss:* remove the same cable as random 25 µm cubes (5 repeats; 10 and 50 µm in Table S5).
+- *Synapse subsampling:* keep radial's synapse count per axon at random, with Ld left complete (5 repeats).
+- *Calibrated branch cuts (Table S4):* random cuts at a rate per path length chosen so the expected kept cable matches
+  the partial/full cable profile of 23P and 4P axons (20 repeats).
+
+Column cylinder (Table S8): each axon is cut where it first leaves a vertical cylinder of radius 100–300 µm around the
+column axis, taken as the median (x, z) of the 193 somata; the first 30 µm of path is always kept, and the 28 axons with
+somata more than 100 µm from the axis are left complete. A common path-length radius from the soma (150–600 µm) was also
+tested. Target-type preference (Table S13): for each presynaptic type, the log odds of connecting to a target of type A
+rather than B over all V1→V1 candidate pairs, pooled, and Mantel–Haenszel across 50 µm soma-distance bins or across
+50 µm bins of signed target depth × lateral distance; shift CIs from a paired bootstrap over presynaptic axons (1,000
+samples). A stratified estimate is reported only if at least three strata contribute to both the Mantel–Haenszel
+numerator and denominator; 23P axons' 5P-ET and 23P targets barely overlap in space, so that contrast is reported pooled
+only. Synapse depth (Fig. S[-@suppfig-celltype]A) is the synapse's position along the cortical depth axis relative to
+the presynaptic soma.
+
+Projection types are fitted only if they pass the inclusion rule at every radial level, which excludes V1→HVA.
+
+**Uncertainty.** Shifts relative to the complete state use a paired bootstrap over presynaptic neurons (200 samples).
+Each sample is refitted at every level. Null conditions rotate through their repeats, so their CIs include the
+randomness of the truncation itself.
+
+**Multiple comparisons.** We treat six tests as the paper's headline family and Holm-correct them
+(Table [-@tbl-headline]). All other tests are reported uncorrected and treated as exploratory. Bootstrap p values are
+two-sided: twice the smaller fraction of bootstrap shifts on either side of 0. With 200 shuffles or bootstrap samples,
+the smallest attainable p is 0.005 (shuffles) or 0.01 (bootstrap).
+
+| test | estimate | p | Holm-adjusted p |
+|:---------------------------|:-------|:-----|:-------|
+| RF preference beyond the distance-matched shuffle, complete axons | −0.140 | 0.005 | 0.03 |
+| Orientation preference beyond the distance-matched shuffle, complete axons | −0.037 | 0.005 | 0.03 |
+| Orientation preference beyond the distance-matched shuffle, 4P axons | −0.055 | 0.005 | 0.03 |
+| Radial truncation − random cable loss at f = 0.3, RF | −0.28 | 0.01 | 0.03 |
+| RF shift, Nov 2025 history vs. complete | −0.106 | 0.02 | 0.04 |
+| Orientation shift, Nov 2025 history vs. complete | +0.012 | 0.14 | 0.14 |
+
+: Headline tests, V1→V1, Nsyn model. {#tbl-headline}
+
+Five of the six survive correction. The orientation shift at the plateau's end does not; the larger February 2026
+shift (+0.017, bootstrap p = 0.02) is outside the family.
+
+**Software.** Python 3 (pandas, pyarrow, CAVEclient 8.2.1) and R (glmmTMB 1.1.14, emmeans), with pinned environments
+(`requirements.txt`, `r-environment.lock.txt`). All fits and shuffles reported converged.
+
+## Figure legends
+
+**Figure [-@fig-history]. Real proofreading history of 193 now-complete axons, and the like-to-like rule along it.**
+(A) Fraction of the axons' synapses onto co-registered neurons attached to the soma, median fraction of final axon
+cable attached, and fraction of axons more than 95% complete, at monthly chunkedgraph states. Grey: the partial plateau
+(April 2023 – November 2025). (B) Shift of the RF-distance slope (Nsyn, per 10°) from the complete v1822 state;
+negative means the rule looks stronger. Bars: 95% paired bootstrap over presynaptic neurons (200 samples) at three
+states. (C) The same for orientation difference. (D, E) Real minus shuffled-mean slope against the distance-matched
+shuffle (filled) and the cell-type shuffle (open), for complete axons, three history states, the 100 µm column cylinder
+and radial truncation to 30% of cable. Bars: 95% range of 200 shuffles; ns, p > 0.05. V1→V1, Nsyn model. Source:
+`figures/08_history.pdf`.
+
+**Figure [-@fig-truncation]. Radial truncation inflates the RF rule through distance; random cable loss does not.**
+Left and middle: shift of the V1→V1 slope from complete axons as each axon keeps a fraction f of its cable, for synapse
+count (Nsyn) and synapses per unit proximity (Nsyn/Ld). Lines: radial truncation, random loss of 25 µm cubes, and
+random synapse subsampling (nulls: mean of 5 repeats). Bands: 95% paired bootstrap over presynaptic neurons (200
+samples). Diamonds: shift of the real-minus-shuffled gap at f = 0.5 and 0.3, against the cell-type shuffle (filled) and
+the distance-matched shuffle (open). Dotted line: cable ratio of real partially extended 23P axons (0.75). Right: real
+minus distance-matched shuffle for 4P and 23P presynaptic axons, complete (filled) and at f = 0.3 (open); bars, 95%
+range of 200 shuffles. Source: `figures/07_truncation_shift.pdf`.
+
+**Figure S[-@suppfig-celltype]. Partial 4P axons lacked their ascending branches, which biased their target-layer
+preference.** (A) Fraction of the complete axons' V1→V1 synapses attached to the soma in November 2025, by synapse
+depth relative to the presynaptic soma, for 4P and 23P axons. Open marker: a bin of 7 synapses. (B) Shift of 4P axons'
+log odds ratio of connecting to each target type rather than to a 4P target, November 2025 minus complete: pooled over
+all V1→V1 candidate pairs, Mantel–Haenszel over 50 µm soma-distance bins, and over 50 µm depth × lateral bins. Filled:
+real history, 95% paired bootstrap over presynaptic axons (1,000 samples). Open: count-matched random loss, 2.5–97.5%
+of 20 repeats. Source: `figures/14_celltype_history.pdf`.
+
+## Supplement
+
+| table | contents | source in the repository |
+|:---|:-------------------|:-------------------|
+| S1 | Baseline: all projections, models and variants against both shuffles (500 each) | [`notebooks/06_like_to_like_table.md`](../notebooks/06_like_to_like_table.md), [`10_results.md`](../notebooks/10_results.md) |
+| S2 | Distance-matched shuffle at 25, 50 and 100 µm bins | [`notebooks/09_results.md`](../notebooks/09_results.md) |
+| S3 | Co-registration match rules | [`notebooks/10_match_rules.md`](../notebooks/10_match_rules.md), [`10_results.md`](../notebooks/10_results.md) |
+| S4 | Calibrated branch-cut truncation; real partial vs. full axons | [`notebooks/07_results.md`](../notebooks/07_results.md) |
+| S5 | Random-cable-loss null at 10, 25 and 50 µm cubes | [`notebooks/07_results.md`](../notebooks/07_results.md) |
+| S6 | Ld (Tweedie) models: truncation bootstrap and distance-matched shuffle | [`notebooks/10_results.md`](../notebooks/10_results.md) |
+| S7 | Full monthly history | [`notebooks/08_history_summary.md`](../notebooks/08_history_summary.md) |
+| S8 | Column-cylinder and path-radius truncation | [`notebooks/11_absolute_truncation.md`](../notebooks/11_absolute_truncation.md) |
+| S9 | Newest release (v1926) vs. v1822: the 193 axons, and newly complete axons before the quality and dendrite filters | [`notebooks/11_new_release.md`](../notebooks/11_new_release.md) |
+| S10 | Missing vs. attached synapses; count-matched random loss; history by cell type | [`notebooks/12_missing_synapses.md`](../notebooks/12_missing_synapses.md), [`12_results_tables.md`](../notebooks/12_results_tables.md) |
+| S11 | History with pre- and postsynaptic rollback | [`notebooks/12_results_tables.md`](../notebooks/12_results_tables.md) |
+| S12 | Like-to-like by presynaptic × postsynaptic cell type | [`notebooks/13_celltype_pairs.md`](../notebooks/13_celltype_pairs.md) |
+| S13 | Target-type preference across the history: raw, distance- and depth-stratified; synapse attachment by depth | [`notebooks/14_celltype_connectivity.md`](../notebooks/14_celltype_connectivity.md) |
+| S14 | Complete-axon results on the newest release (v1926) vs. v1822: baseline, both shuffles, by presynaptic and pre × post cell type | [`notebooks/15_v1926.md`](../notebooks/15_v1926.md) |
+
+::: {#suppfig-celltype}
+
+![](../figures/14_celltype_history.pdf){width="100%"}
+
+Partial 4P axons lacked their ascending branches, which biased their target-layer preference.
+
+:::
+
+## Statements
+
+**Data availability.** All data are from the public MICrONS release (`minnie65_public`, v1822; v1926 for Table S14),
+available through CAVEclient and <https://www.microns-explorer.org>. Derived tables needed to reproduce the figures are
+archived with the code.
+
+**Code availability.** <https://github.com/willaswitzer/wiring-worth>, release v0.1.0.
+
+**Competing interests.** None.
+
+**Funding.** None.
+
+**License.** CC BY 4.0.
+
+## References
+
+::: {#refs}
+:::

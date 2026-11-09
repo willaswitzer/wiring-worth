@@ -1,0 +1,6 @@
+# Quarto project at the repo root so paper/preprint.qmd can embed figures/*.pdf (Typst only reads inside the project).
+# Only the paper is rendered; notebooks/*.md are not Quarto documents.
+project:
+  type: default
+  render:
+    - paper/preprint.qmd
