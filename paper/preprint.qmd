@@ -204,11 +204,77 @@ vs 4P: +0.49 \[+0.31, +0.66\]). Matching on depth relative to the soma and later
 none of these estimates (−0.06 to +0.05, every 95% range spanning 0; Fig. S[-@suppfig-celltype]B). The null has to
 match the geometry of the loss, not just its distance.
 
-### R6
+### Recorded inputs and responses for a structure-to-function test
 
-### R7
+If incompleteness biases wiring rules this much, how much does the wiring itself predict activity? We asked this for
+V1 23P neurons, using their recorded, proofread presynaptic partners. Of the 178 V1 23P neurons in the usable set, 174
+have at least 3 such partners (median 14, range 3–45; Fig. [-@fig-modeldata]A). That is a small sample of inputs that
+number in the thousands per neuron. Only 12% of connected pairs were imaged in the same scan, and only 44 targets have 3
+or more partners recorded alongside them, so simultaneous activity cannot be used. Instead we used trial-averaged
+responses to natural-movie clips shown in every scan: 6 clips repeated 10 times and 90 clips repeated twice, identical
+in all 13 scans (Fig. [-@fig-modeldata]B). Models are fitted on the 90 two-repeat clips and tested on the 6 ten-repeat
+clips.
 
-### R8
+Responses were streamed from the released NWB files, deconvolved and binned at 0.5 s. The first 2 s of each 10 s clip
+were dropped, because clips play back to back (Methods). Responses were repeatable: median split-half reliability 0.73
+\[IQR 0.60, 0.84\] across 693 neurons, against −0.11 when one clip's repeats are compared with another clip's
+(Fig. [-@fig-modeldata]C). Reliability tracks the digital twin's prediction accuracy (cc_max; Spearman ρ = 0.73;
+Fig. [-@fig-modeldata]D), which confirms the mapping from imaging units to traces.
+
+![Recorded inputs, the shared-clip design and response reliability.](../figures/fig3_model_data.pdf){#fig-modeldata width="100%"}
+
+### Wiring adds little beyond response similarity and shared drive
+
+For each target, the model input is the sum of its partners' responses weighted by synapse count. A gain, offset and
+lag (0–1 s) are fitted per target. A second version adds an unobserved-input term: the mean response of all other V1
+usable neurons, excluding the target's partners. Scores are test-clip correlations as a fraction of each neuron's noise
+ceiling. Each real model is compared with the same model on shuffled wiring (200 shuffles each; Methods): a
+degree-preserving shuffle within cell type; a shuffle that also matches each partner's preferred orientation, RF
+location and soma distance; and a shuffle that matches each partner's response correlation with the target on the fit
+clips.
+
+With wiring as the only input, real wiring reached 0.237 of the noise ceiling, against 0.135, 0.150 and 0.177 for the
+three shuffles (Fig. [-@fig-wiring]A; Table [-@tbl-wiring]). Each stricter control removes part of the gap: real minus
+shuffle is 0.069 for the degree shuffle, 0.046 for the tuning and distance match, and 0.030 \[0.006, 0.073\] for the
+response-similarity match (Fig. [-@fig-wiring]C). Much of what connected partners contribute is that they respond like
+the target. Free weights on the same partners, fitted by ridge regression, do better than connectome weights (0.288).
+
+Adding the unobserved-input term removes nearly all of the difference. The term alone reaches 0.321; with it, real
+wiring scores 0.315 and every shuffle 0.308–0.311, a gap of 0.005–0.007 (Fig. [-@fig-wiring]A, C). The effect is
+spread thinly across neurons: against the response-similarity shuffle, 12 of 173 targets beat their own shuffle's 95th
+percentile, close to the 9 expected by chance (one-sided binomial p = 0.16; Fig. [-@fig-wiring]B).
+
+| model | wiring only | + unobserved input |
+|:----------|:---------|:---------|
+| real wiring | 0.237 \[0.177, 0.304\] | 0.315 \[0.265, 0.407\] |
+| degree shuffle | 0.135 \[0.099, 0.163\] | 0.311 \[0.252, 0.398\] |
+| tuning- and distance-matched shuffle | 0.150 \[0.115, 0.194\] | 0.310 \[0.260, 0.390\] |
+| response-similarity-matched shuffle | 0.177 \[0.100, 0.215\] | 0.308 \[0.255, 0.424\] |
+| ridge, free weights | 0.288 \[0.259, 0.341\] | 0.323 \[0.293, 0.422\] |
+| unobserved input only | — | 0.321 \[0.263, 0.432\] |
+| real − degree shuffle | 0.069 \[0.028, 0.116\] | 0.005 \[−0.001, 0.012\] |
+| real − tuning- and distance-matched | 0.046 \[0.026, 0.082\] | 0.007 \[0.001, 0.012\] |
+| real − response-similarity-matched | 0.030 \[0.006, 0.073\] | 0.007 \[0.002, 0.009\] |
+
+: Median fraction of the noise ceiling on the six test clips (deconvolved responses, synapse-count weights, 173 V1
+23P targets). Differences are medians of paired per-target differences. 95% CIs from 10,000 bootstrap draws over the
+12 scans. {#tbl-wiring}
+
+![Connectome weights against shuffled wiring, free weights and shared drive.](../figures/fig4_wiring_model.pdf){#fig-wiring width="100%"}
+
+### The result holds across signals, clustering and synapse weights
+
+Targets share partners, so per-target results are not independent. Resampling whole scans instead of targets changes
+the confidence intervals little (0.58–1.14 times the target-bootstrap width; Table S15), and the wiring-only gaps over
+all three shuffles still exclude zero. The pattern is the same for responses with the clip-invariant time course
+removed and for fluorescence in place of deconvolved activity (Table S16).
+
+The gap over the response-similarity shuffle shows no detectable trend with the number of recorded partners: 0.0005
+per partner \[scan bootstrap −0.0013, 0.0033\] (Fig. S[-@suppfig-dose]). Binned medians rise from 0.018 for 3–6
+partners to 0.068 for 24–45, but with 3–45 recorded inputs per neuron this test has little power. Summed synapse size,
+which tracks synaptic strength [@holler2021], does not predict better than synapse count. With wiring as the only input
+it does worse (−0.025 \[−0.039, −0.003\] for deconvolved responses); with the unobserved-input term the two do not
+differ (Fig. S[-@suppfig-size]).
 
 ## Discussion
 
@@ -382,6 +448,22 @@ the distance-matched shuffle (open). Dotted line: cable ratio of real partially 
 minus distance-matched shuffle for 4P and 23P presynaptic axons, complete (filled) and at f = 0.3 (open); bars, 95%
 range of 200 shuffles. Source: `figures/07_truncation_shift.pdf`.
 
+**Figure [-@fig-modeldata]. Recorded inputs, the shared-clip design and response reliability.** (A) Fraction of the
+178 V1 23P neurons with at least k recorded, proofread presynaptic partners, counting partners in any scan (black) or
+in the target's own scan (blue); dotted line, the model's cut-off of 3. (B) Clip trials in one scan (session 4, scan
+7): 6 test clips × 10 repeats, played in 10 blocks of 6; 90 fit clips × 2 repeats; 144 single clips, unused. The 96
+repeated clips are identical in all 13 scans. (C) Split-half reliability of deconvolved responses on the test clips
+(Spearman–Brown corrected), against a control that pairs one clip's odd repeats with another clip's even repeats.
+(D) Reliability against the digital twin's cc_max. Source: `figures/fig3_model_data.pdf`.
+
+**Figure [-@fig-wiring]. Connectome weights against shuffled wiring, free weights and shared drive.** (A) Median
+fraction of the noise ceiling on the test clips for real wiring, three shuffles (200 each), and ridge regression with
+free weights, without (left) and with (right) the unobserved-input term; dashed line, the unobserved-input term alone.
+(B) Per target, real wiring against the mean of its response-similarity-matched shuffles, wiring only; one target
+outside the axes is drawn at the edge. (C) Median paired difference, real minus shuffle, wiring only (filled) and with
+the unobserved-input term (open). Bars: 95% CIs from 10,000 bootstrap draws over the 12 scans. Deconvolved responses,
+synapse-count weights, 173 targets. Source: `figures/fig4_wiring_model.pdf`.
+
 **Figure S[-@suppfig-celltype]. Partial 4P axons lacked their ascending branches, which biased their target-layer
 preference.** (A) Fraction of the complete axons' V1→V1 synapses attached to the soma in November 2025, by synapse
 depth relative to the presynaptic soma, for 4P and 23P axons. Open marker: a bin of 7 synapses. (B) Shift of 4P axons'
@@ -389,6 +471,16 @@ log odds ratio of connecting to each target type rather than to a 4P target, Nov
 all V1→V1 candidate pairs, Mantel–Haenszel over 50 µm soma-distance bins, and over 50 µm depth × lateral bins. Filled:
 real history, 95% paired bootstrap over presynaptic axons (1,000 samples). Open: count-matched random loss, 2.5–97.5%
 of 20 repeats. Source: `figures/14_celltype_history.pdf`.
+
+**Figure S[-@suppfig-dose]. The gain of real wiring over response-similarity-matched shuffles, against the number of
+recorded partners.** Per-target gap (fraction of the noise ceiling) with binned medians over sextiles of partner count,
+wiring only and with the unobserved-input term. Deconvolved responses, synapse-count weights. Source:
+`figures/20_dose_response.pdf`.
+
+**Figure S[-@suppfig-size]. Summed synapse size against synapse count as connectome weights.** Median paired
+difference, size minus count weights, for real wiring, for each response signal; wiring only (filled) and with the
+unobserved-input term (open). Bars: 95% CIs from 10,000 bootstrap draws over the 12 scans. Source:
+`figures/figS3_size_vs_count.pdf`.
 
 ## Supplement
 
@@ -408,12 +500,31 @@ of 20 repeats. Source: `figures/14_celltype_history.pdf`.
 | S12 | Like-to-like by presynaptic × postsynaptic cell type | [`notebooks/13_celltype_pairs.md`](../notebooks/13_celltype_pairs.md) |
 | S13 | Target-type preference across the history: raw, distance- and depth-stratified; synapse attachment by depth | [`notebooks/14_celltype_connectivity.md`](../notebooks/14_celltype_connectivity.md) |
 | S14 | Complete-axon results on the newest release (v1926) vs. v1822: baseline, both shuffles, by presynaptic and pre × post cell type | [`notebooks/15_v1926.md`](../notebooks/15_v1926.md) |
+| S15 | Wiring model: target vs. scan bootstrap CIs; gap against recorded-partner count | [`notebooks/20_robustness.md`](../notebooks/20_robustness.md) |
+| S16 | Wiring model: all signals (deconvolved, de-meaned, fluorescence), count and size weights, every shuffle, ridge; per-target tests | [`notebooks/19_wiring_model.md`](../notebooks/19_wiring_model.md) |
+| S17 | Input census, shared clips and response reliability | [`notebooks/16_core_input_census.md`](../notebooks/16_core_input_census.md), [`17_shared_clips.md`](../notebooks/17_shared_clips.md), [`18_clip_responses.md`](../notebooks/18_clip_responses.md) |
 
 ::: {#suppfig-celltype}
 
 ![](../figures/14_celltype_history.pdf){width="100%"}
 
 Partial 4P axons lacked their ascending branches, which biased their target-layer preference.
+
+:::
+
+::: {#suppfig-dose}
+
+![](../figures/20_dose_response.pdf){width="100%"}
+
+The gain of real wiring over response-similarity-matched shuffles, against the number of recorded partners.
+
+:::
+
+::: {#suppfig-size}
+
+![](../figures/figS3_size_vs_count.pdf){width="70%"}
+
+Summed synapse size against synapse count as connectome weights.
 
 :::
 
