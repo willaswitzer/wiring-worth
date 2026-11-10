@@ -212,8 +212,8 @@ have at least 3 such partners (median 14, range 3–45; Fig. [-@fig-modeldata]A)
 number in the thousands per neuron. Only 12% of connected pairs were imaged in the same scan, and only 44 targets have 3
 or more partners recorded alongside them, so simultaneous activity cannot be used. Instead we used trial-averaged
 responses to natural-movie clips shown in every scan: 6 clips repeated 10 times and 90 clips repeated twice, identical
-in all 13 scans (Fig. [-@fig-modeldata]B). Models are fitted on the 90 two-repeat clips and tested on the 6 ten-repeat
-clips.
+in all 13 scans (Fig. [-@fig-modeldata]B). Models are fitted on the 90 two-repeat clips and tested on the 6 ten-repeat clips. One target has no reliable test
+response (noise ceiling ≤ 0), leaving 173.
 
 Responses were streamed from the released NWB files, deconvolved and binned at 0.5 s. The first 2 s of each 10 s clip
 were dropped, because clips play back to back (Methods). Responses were repeatable: median split-half reliability 0.73
@@ -267,11 +267,13 @@ percentile, close to the 9 expected by chance (one-sided binomial p = 0.16; Fig.
 Targets share partners, so per-target results are not independent. Resampling whole scans instead of targets changes
 the confidence intervals little (0.58–1.14 times the target-bootstrap width; Table S15), and the wiring-only gaps over
 all three shuffles still exclude zero. The pattern is the same for responses with the clip-invariant time course
-removed and for fluorescence in place of deconvolved activity (Table S16).
+removed and for fluorescence in place of deconvolved activity (Table S16); for de-meaned fluorescence the wiring-only
+gap over the response-similarity shuffle just reaches zero (\[−0.001, 0.074\]).
 
 The gap over the response-similarity shuffle shows no detectable trend with the number of recorded partners: 0.0005
-per partner \[scan bootstrap −0.0013, 0.0033\] (Fig. S[-@suppfig-dose]). Binned medians rise from 0.018 for 3–6
-partners to 0.068 for 24–45, but with 3–45 recorded inputs per neuron this test has little power. Summed synapse size,
+per partner \[scan bootstrap −0.0013, 0.0033\] (Fig. S[-@suppfig-dose]). Binned medians are highest for the most-connected targets
+(0.068 for 24–45 partners, against −0.004 to 0.027 below 20), but the trend is not monotonic, and with 3–45 recorded
+inputs per neuron this test has little power. Summed synapse size,
 which tracks synaptic strength [@holler2021], does not predict better than synapse count. With wiring as the only input
 it does worse (−0.025 \[−0.039, −0.003\] for deconvolved responses); with the unobserved-input term the two do not
 differ (Fig. S[-@suppfig-size]).
