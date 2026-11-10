@@ -1,5 +1,5 @@
 ---
-title: "Incomplete proofreading biases wiring rules inferred from the MICrONS connectome"
+title: "Incomplete proofreading biases wiring rules in the MICrONS connectome, and complete wiring adds little to predicting responses"
 author:
   - name: Willa Switzer
     affiliation: Independent researcher
@@ -16,6 +16,8 @@ format:
     mainfont: Inter
     fontsize: 10pt
     keep-typ: false
+    template-partials:
+      - typst-show.typ
     citeproc: true
 crossref:
   fig-title: Figure
@@ -65,6 +67,14 @@ branches were proofread last; matching on distance does not correct it. Wiring r
 connectomes should be tested against nulls that match the geometry of the missing cable and reported with their
 completeness state.
 
+We then asked how much the wiring predicts activity. For 173 layer-2/3 neurons in V1, we predicted trial-averaged
+responses to natural-movie clips from the responses of their recorded, proofread presynaptic partners (median 14),
+weighted by synapse count. Real wiring reached 0.24 of the noise ceiling, against 0.18 for shuffled wiring that keeps
+each partner's response similarity to the target (difference 0.030 \[95% CI 0.006, 0.073\]). Adding the population's
+mean response raised every model to about 0.31 and left real wiring 0.007 ahead. Free weights fitted on the same
+partners beat connectome weights, and synapse size did no better than synapse count. With the inputs MICrONS lets us
+record, wiring adds little beyond functional similarity and shared drive.
+
 ## Introduction
 
 In mouse primary visual cortex, excitatory neurons with similar response properties connect more often than chance
@@ -87,6 +97,13 @@ full edit history, each now-complete axon can be rolled back to the state earlie
 the rule on those real partial states with the rule on the finished axons, separate spatial sampling from wiring
 specificity with a distance-matched shuffled-wiring control, and use simulated truncations and count-matched random
 loss to identify which feature of the incompleteness produced each bias.
+
+A second question follows. If reconstruction quality limits the rules we infer, how much does a reconstruction tell us
+about activity? MICrONS makes this testable for co-registered neurons whose presynaptic partners were also recorded. We
+predict each neuron's responses to natural movies from its partners' responses, weighted by the connectome, and compare
+with shuffled wiring that preserves, in turn, the number and type of partners, their tuning and distance, and their
+response similarity to the target. The gap between real and shuffled wiring is what the wiring contributes beyond
+those properties.
 
 ## Results
 
@@ -306,8 +323,22 @@ a local orientation bias (Extended Data Fig. 10). Our distance-matched shuffle c
 finds none for 23P→23P, while 4P→4P shows a clear preference. In these data, orientation like-to-like is carried by 4P
 neurons.
 
+Complete wiring adds little to predicting responses from the inputs that can be recorded. Most of the advantage of
+real over shuffled partners is that connected neurons respond alike, which is the like-to-like rule itself. Matching
+partners on response similarity leaves a gap of 0.03 of the noise ceiling, and a population term carrying shared drive
+removes nearly all of it. Connectome weights also do worse than free weights fitted on the same partners, and summed
+synapse size, which tracks synaptic strength [@holler2021], does no better than synapse count. At this coverage, the
+anatomical weights capture little of the functional ones.
+
+Two features of the data limit that conclusion. Each neuron has about 14 recorded inputs out of thousands, so the
+wiring term samples a small fraction of its real input. The gap shows no detectable trend with the number of recorded
+partners, but over 3–45 partners that test has little power. And the responses are trial averages to the same movies,
+so the model asks whether wiring predicts stimulus responses, not moment-to-moment activity.
+
 The approach is an error budget for inferred circuit properties: how complete must a reconstruction be before a rule
-stops changing? It applies to any rule measured on a dataset with an edit history.
+stops changing? It applies to any rule measured on a dataset with an edit history. The same question applies to
+structure-to-function models, whose value depends on how much of each neuron's input is both reconstructed and
+recorded.
 
 ## Limitations
 
@@ -326,6 +357,9 @@ stops changing? It applies to any rule measured on a dataset with an edit histor
   interareal rules are not estimated. All analyses use v1822 except Table S14. The newest release (v1926) keeps all 193
   axons complete and adds 73 complete co-registered axons (49 23P, 2 4P; Table S9), of which 53 pass the same filters
   (39 23P, 1 4P; Table S14); the proofreading-history and truncation analyses were not repeated on it.
+- **Wiring model.** V1 23P targets only, with a median of 14 recorded inputs each. Responses are trial-averaged,
+  deconvolved calcium signals, so no claims are made about spikes or single trials. Targets share partners; intervals
+  resample scans, and a partner-level bootstrap was not run.
 
 ## Methods
 
@@ -413,7 +447,7 @@ transferred. Each neuron's manually co-registered unit (session, scan, unit_id) 
 counts ROIs across the scan, so the row is unit_id minus the ROIs in lower-numbered fields. For the 331 neurons with a
 stored soma position, the mapped row lies a median 0.09 µm from the co-registered nucleus (329 within 5 µm). One 4P
 neuron 7.7 µm off, a partner of 7 targets, was excluded, leaving 693 neurons. The files store raw fluorescence only. We
-subtracted a 60 s maximin baseline and deconvolved with OASIS, an AR(1) model with decay 1.25 s
+subtracted a 60 s maximin baseline (computed on the Gaussian-smoothed trace, as in suite2p) and deconvolved with OASIS, an AR(1) model with decay 1.25 s
 and no sparsity penalty [@friedrich2017], then averaged each 10 s clip into twenty 0.5 s bins. The first four bins of every clip were dropped
 from fitting and testing, because clips play back to back and those bins mix the previous clip's response with the
 onset transient. The 96 clips repeated in every scan (identified by condition hash) were used: the 90 shown twice for
@@ -438,7 +472,7 @@ within bins of preferred orientation (3 bins of 60°), RF location (2 × 2 quant
 (2 quantile bins); this was the finest grid giving at least 5 candidates for 90% of partners, with coarser bins as
 fallback for the rest. Finer bins (30°, 3 × 3, 3) change the gap by 0.001 \[−0.004, 0.006\]. The response-similarity
 shuffle draws candidates whose fit-clip correlation with the target lies within ±0.05 of the real partner's, widened in
-steps of 0.025 until at least 5 candidates exist (needed for 0.9% of partners). The 11 partners in higher visual areas
+steps of 0.025 until at least 5 candidates exist (needed for 0.9% of partners with deconvolved responses, up to 2.4% with fluorescence). The 11 partners in higher visual areas
 (28 of the 2,594 target–partner pairs) are replaced from the V1 pool.
 
 **Scoring and intervals.** The score is the test-clip correlation divided by the square root of the neuron's
