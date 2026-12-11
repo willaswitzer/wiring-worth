@@ -367,7 +367,7 @@ recorded.
 CAVEclient. Tables: `proofreading_status_and_strategy`, `coregistration_manual_v4`,
 `digital_twin_properties_bcm_coreg_v4`, `nucleus_functional_area_assignment`, cell types from
 `aibs_metamodel_celltypes_v661` with its corrections table, and synapses from `synapses_pni_2`. All analyses use
-v1822.
+v1822 except Table S14, which uses v1926.
 
 **Neurons.** We started from 1,059 neurons with proofread dendrites (at least clean) that appear in manual
 co-registration. We kept excitatory neurons and matches with score ≥ 0. For neurons with several matched digital-twin
@@ -564,23 +564,23 @@ unobserved-input term (open). Bars: 95% CIs from 10,000 bootstrap draws over the
 
 | table | contents | source in the repository |
 |:---|:-------------------|:-------------------|
-| S1 | Baseline: all projections, models and variants against both shuffles (500 each) | [`notebooks/06_like_to_like_table.md`](../notebooks/06_like_to_like_table.md), [`10_results.md`](../notebooks/10_results.md) |
-| S2 | Distance-matched shuffle at 25, 50 and 100 µm bins | [`notebooks/09_results.md`](../notebooks/09_results.md) |
-| S3 | Co-registration match rules | [`notebooks/10_match_rules.md`](../notebooks/10_match_rules.md), [`10_results.md`](../notebooks/10_results.md) |
-| S4 | Calibrated branch-cut truncation; real partial vs. full axons | [`notebooks/07_results.md`](../notebooks/07_results.md) |
-| S5 | Random-cable-loss null at 10, 25 and 50 µm cubes | [`notebooks/07_results.md`](../notebooks/07_results.md) |
-| S6 | Ld (Tweedie) models: truncation bootstrap and distance-matched shuffle | [`notebooks/10_results.md`](../notebooks/10_results.md) |
-| S7 | Full monthly history | [`notebooks/08_history_summary.md`](../notebooks/08_history_summary.md) |
-| S8 | Column-cylinder and path-radius truncation | [`notebooks/11_absolute_truncation.md`](../notebooks/11_absolute_truncation.md) |
-| S9 | Newest release (v1926) vs. v1822: the 193 axons, and newly complete axons before the quality and dendrite filters | [`notebooks/11_new_release.md`](../notebooks/11_new_release.md) |
-| S10 | Missing vs. attached synapses; count-matched random loss; history by cell type | [`notebooks/12_missing_synapses.md`](../notebooks/12_missing_synapses.md), [`12_results_tables.md`](../notebooks/12_results_tables.md) |
-| S11 | History with pre- and postsynaptic rollback | [`notebooks/12_results_tables.md`](../notebooks/12_results_tables.md) |
-| S12 | Like-to-like by presynaptic × postsynaptic cell type | [`notebooks/13_celltype_pairs.md`](../notebooks/13_celltype_pairs.md) |
-| S13 | Target-type preference across the history: raw, distance- and depth-stratified; synapse attachment by depth | [`notebooks/14_celltype_connectivity.md`](../notebooks/14_celltype_connectivity.md) |
-| S14 | Complete-axon results on the newest release (v1926) vs. v1822: baseline, both shuffles, by presynaptic and pre × post cell type | [`notebooks/15_v1926.md`](../notebooks/15_v1926.md) |
-| S15 | Wiring model: target vs. scan bootstrap CIs; gap against recorded-partner count | [`notebooks/20_robustness.md`](../notebooks/20_robustness.md) |
-| S16 | Wiring model: all signals (deconvolved, de-meaned, fluorescence), count and size weights, every shuffle, ridge; per-target tests | [`notebooks/19_wiring_model.md`](../notebooks/19_wiring_model.md) |
-| S17 | Input census, shared clips and response reliability | [`notebooks/16_core_input_census.md`](../notebooks/16_core_input_census.md), [`17_shared_clips.md`](../notebooks/17_shared_clips.md), [`18_clip_responses.md`](../notebooks/18_clip_responses.md) |
+| S1 | Baseline: all projections, models and variants against both shuffles (500 each) | [`notebooks/06_like_to_like_table.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/06_like_to_like_table.md), [`10_results.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/10_results.md) |
+| S2 | Distance-matched shuffle at 25, 50 and 100 µm bins | [`notebooks/09_results.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/09_results.md) |
+| S3 | Co-registration match rules | [`notebooks/10_match_rules.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/10_match_rules.md), [`10_results.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/10_results.md) |
+| S4 | Calibrated branch-cut truncation; real partial vs. full axons | [`notebooks/07_results.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/07_results.md) |
+| S5 | Random-cable-loss null at 10, 25 and 50 µm cubes | [`notebooks/07_results.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/07_results.md) |
+| S6 | Ld (Tweedie) models: truncation bootstrap and distance-matched shuffle | [`notebooks/10_results.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/10_results.md) |
+| S7 | Full monthly history | [`notebooks/08_history_summary.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/08_history_summary.md) |
+| S8 | Column-cylinder and path-radius truncation | [`notebooks/11_absolute_truncation.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/11_absolute_truncation.md) |
+| S9 | Newest release (v1926) vs. v1822: the 193 axons, and newly complete axons before the quality and dendrite filters | [`notebooks/11_new_release.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/11_new_release.md) |
+| S10 | Missing vs. attached synapses; count-matched random loss; history by cell type | [`notebooks/12_missing_synapses.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/12_missing_synapses.md), [`12_results_tables.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/12_results_tables.md) |
+| S11 | History with pre- and postsynaptic rollback | [`notebooks/12_results_tables.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/12_results_tables.md) |
+| S12 | Like-to-like by presynaptic × postsynaptic cell type | [`notebooks/13_celltype_pairs.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/13_celltype_pairs.md) |
+| S13 | Target-type preference across the history: raw, distance- and depth-stratified; synapse attachment by depth | [`notebooks/14_celltype_connectivity.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/14_celltype_connectivity.md) |
+| S14 | Complete-axon results on the newest release (v1926) vs. v1822: baseline, both shuffles, by presynaptic and pre × post cell type | [`notebooks/15_v1926.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/15_v1926.md) |
+| S15 | Wiring model: target vs. scan bootstrap CIs; gap against recorded-partner count | [`notebooks/20_robustness.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/20_robustness.md) |
+| S16 | Wiring model: all signals (deconvolved, de-meaned, fluorescence), count and size weights, every shuffle, ridge; per-target tests | [`notebooks/19_wiring_model.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/19_wiring_model.md) |
+| S17 | Input census, shared clips and response reliability | [`notebooks/16_core_input_census.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/16_core_input_census.md), [`17_shared_clips.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/17_shared_clips.md), [`18_clip_responses.md`](https://github.com/willaswitzer/wiring-worth/blob/v0.2.0/notebooks/18_clip_responses.md) |
 
 ::: {#suppfig-celltype}
 
@@ -609,10 +609,10 @@ Summed synapse size against synapse count as connectome weights.
 ## Statements
 
 **Data availability.** All data are from the public MICrONS release (`minnie65_public`, v1822; v1926 for Table S14),
-available through CAVEclient and <https://www.microns-explorer.org>. Derived tables needed to reproduce the figures are
-archived with the code.
+available through CAVEclient and <https://www.microns-explorer.org>. Derived tables are not redistributed; the scripts in
+the repository regenerate them from the public release.
 
-**Code availability.** <https://github.com/willaswitzer/wiring-worth>, release v0.1.0.
+**Code availability.** <https://github.com/willaswitzer/wiring-worth>, release v0.2.0.
 
 **Competing interests.** None.
 
