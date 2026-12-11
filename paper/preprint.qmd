@@ -168,7 +168,7 @@ Simulated truncation shows that the pattern of loss matters, not its amount (Fig
 axon's cable nearest the soma steepens the RF slope by −0.28 \[−0.41, −0.14\] at 30% of cable; removing the same cable
 as random 25 µm cubes does not (+0.01 \[−0.15, +0.16\]; contrast −0.28 \[−0.47, −0.11\]). The distance-matched shuffle
 absorbs the inflation: the gap beyond distance changes by only +0.02. Cutting every axon where it first leaves a
-100 µm cylinder around the proofread column, as partial extension did, keeps 38% of cable and 68% of synapses, close to
+100 µm cylinder around the proofread column, a guess at where partial extension stopped, keeps 38% of cable and 68% of synapses, close to
 the real plateau. It steepens the RF slope by −0.174 \[−0.272, −0.084\] and leaves the preference beyond distance at
 −0.149 (Table S8). Random loss of each axon's synapses down to its real November 2025 count does not reproduce the
 inflation (−0.883 \[−0.925, −0.819\], against −0.962): the spatial pattern within axons is needed.
@@ -264,7 +264,7 @@ wiring scores 0.315 and every shuffle 0.308–0.311, a gap of 0.005–0.007 (Fig
 spread thinly across neurons: against the response-similarity shuffle, 12 of 173 targets beat their own shuffle's 95th
 percentile, close to the 9 expected by chance (one-sided binomial p = 0.16; Fig. [-@fig-wiring]B).
 
-| model | wiring only | + unobserved input |
+| model | wiring only | with unobserved input |
 |:----------|:---------|:---------|
 | real wiring | 0.237 \[0.177, 0.304\] | 0.315 \[0.265, 0.407\] |
 | degree shuffle | 0.135 \[0.099, 0.163\] | 0.311 \[0.252, 0.398\] |
@@ -315,7 +315,7 @@ Three practical points follow for analyses of partially proofread connectomes.
    proofreading. Because completeness differed between cell types, a pooled rule mixes their rules in proportions set
    by the proofreading schedule.
 3. **Model incompleteness the way it happened.** Branch cuts calibrated on average cable profiles predicted an RF bias
-   of about 1–2% (Table S4). A cut at the column boundary, the way extension actually stopped, predicts about 20%, and
+   of about 1–2% (Table S4). A cut at the column boundary, closer to where extension appears to have stopped, predicts about 20%, and
    the real history showed 10–12%.
 
 The rule that survives these controls agrees with @ding2025. The RF rule is in proximity, not in synapses per contact,
