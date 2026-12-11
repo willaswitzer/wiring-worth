@@ -91,8 +91,11 @@ changes which targets an axon is seen to contact, and so biases any rule that co
 similarity is such a rule: retinotopy places neurons with nearby RFs near each other, so an axon reconstructed only
 near its soma over-samples RF-similar targets.
 
-In MICrONS, "partially extended" axons were followed only to a fixed radius around the densely proofread column, and
-some were clipped at that border (C. Schneider-Mizell, personal communication). Because the segmentation keeps its
+In MICrONS, most proofread axons are labelled "partially extended": traced from the soma, but without the
+endpoint-by-endpoint checks of "fully extended" axons, so their synapses are a sample of their partners. The edit
+history suggests where that sample stopped. Cutting each complete axon where it first leaves a 100 µm cylinder around
+the densely proofread column roughly matches the cable and synapse fractions these axons had while partial (Results).
+Because the segmentation keeps its
 full edit history, each now-complete axon can be rolled back to the state earlier analyses would have used. We compare
 the rule on those real partial states with the rule on the finished axons, separate spatial sampling from wiring
 specificity with a distance-matched shuffled-wiring control, and use simulated truncations and count-matched random
